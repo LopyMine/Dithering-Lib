@@ -1,23 +1,31 @@
 package net.lopymine.dl.mixin.iris;
 
-import com.mojang.blaze3d.opengl.GlProgram;
+//? if >= 26.3 {
+import net.irisshaders.iris.pipeline.programs.ExtendedShader;
+//? } else {
+/*import com.mojang.blaze3d.opengl.GlProgram;
+*///? }
 import net.lopymine.dl.utils.ProgramContainer;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.*;
 
-@Mixin(GlProgram.class)
+//? if >= 26.3 {
+@Mixin(ExtendedShader.class)
+//? } else {
+/*@Mixin(GlProgram.class)
+*///? }
 public class RenderPipelineMixin implements ProgramContainer {
 
 	@Unique
-	private GlProgram ditheringLib$program;
+	private /*? if >= 26.3 {*/ExtendedShader/*? } else { *//*GlProgram*//*? }*/ ditheringLib$program;
 
 	@Override
-	public @Nullable GlProgram ditheringLib$get() {
+	public @Nullable /*? if >= 26.3 {*/ExtendedShader/*? } else { *//*GlProgram*//*? }*/ ditheringLib$get() {
 		return this.ditheringLib$program;
 	}
 
 	@Override
-	public void ditheringLib$set(@Nullable GlProgram program) {
+	public void ditheringLib$set(@Nullable /*? if >= 26.3 {*/ExtendedShader/*? } else { *//*GlProgram*//*? }*/ program) {
 		this.ditheringLib$program = program;
 	}
 }

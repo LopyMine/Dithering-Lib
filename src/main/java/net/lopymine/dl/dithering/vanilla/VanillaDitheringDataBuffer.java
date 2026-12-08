@@ -1,6 +1,8 @@
 package net.lopymine.dl.dithering.vanilla;
 
 import com.mojang.blaze3d.buffers.*;
+//? if >= 26.3
+import com.mojang.renderpearl.api.buffers.*;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.nio.ByteBuffer;
 import net.lopymine.dl.dithering.DitheringData;

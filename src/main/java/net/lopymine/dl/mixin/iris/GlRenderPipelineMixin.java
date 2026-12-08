@@ -1,6 +1,7 @@
 package net.lopymine.dl.mixin.iris;
 
-import com.mojang.blaze3d.opengl.*;
+//? if < 26.3 {
+/*import com.mojang.blaze3d.opengl.*;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.lopymine.dl.client.DitheringLibClient;
 import net.lopymine.dl.compat.LoadedMods;
@@ -32,3 +33,4 @@ public class GlRenderPipelineMixin {
 		}
 	}
 }
+*///? }

@@ -1,6 +1,7 @@
 package net.lopymine.dl.mixin.shader;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.*;
+//? if <= 26.2 {
+/*import com.llamalad7.mixinextras.injector.wrapoperation.*;
 import com.mojang.blaze3d.shaders.ShaderSource;
 import com.mojang.blaze3d.shaders.ShaderType;
 import net.lopymine.dl.client.DitheringLibClient;
@@ -11,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(targets = "com.mojang.blaze3d.opengl.GlDevice")
 public class GlDeviceMixin {
-
 	@WrapOperation(
 			method = "compileShader",
 			at = @At(
@@ -22,9 +22,10 @@ public class GlDeviceMixin {
 	private String ditheringLib$injectDitheringSource(ShaderSource instance, Identifier id, ShaderType type, Operation<String> original) {
 		Identifier base = VanillaDitheringShaderManager.getDitheringShaderId(id);
 		if (!DitheringLibClient.isEnabled() || base == null) {
-			return instance.get(id, type);
+			return original.call(instance, id, type);
 		}
 		String baseSource = instance.get(base, type);
 		return baseSource == null ? null : VanillaDitherShaderPatcher.patchFragmentShader(baseSource);
 	}
 }
+*///? }

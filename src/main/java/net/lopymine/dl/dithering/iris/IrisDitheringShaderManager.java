@@ -1,6 +1,7 @@
 package net.lopymine.dl.dithering.iris;
 
-import com.mojang.blaze3d.opengl.GlProgram;
+//? if < 26.3
+//import com.mojang.blaze3d.opengl.GlProgram;
 import java.util.*;
 import java.util.Map.Entry;
 import java.util.function.Supplier;
@@ -14,9 +15,9 @@ public class IrisDitheringShaderManager {
 
 	public static volatile boolean creatingDitheringShader = false;
 
-	private static final Map<GlProgram, GlProgram> MAP = new IdentityHashMap<>();
+	private static final Map</*? if >= 26.3 {*/ExtendedShader/*? } else { *//*GlProgram*//*? }*/, /*? if >= 26.3 {*/ExtendedShader/*? } else { *//*GlProgram*//*? }*/> MAP = new IdentityHashMap<>();
 
-	public static void register(GlProgram original, GlProgram dithering) {
+	public static void register(/*? if >= 26.3 {*/ExtendedShader/*? } else { *//*GlProgram*//*? }*/ original, /*? if >= 26.3 {*/ExtendedShader/*? } else { *//*GlProgram*//*? }*/ dithering) {
 		MAP.put(original, dithering);
 		((ProgramContainer) original).ditheringLib$set(dithering);
 	}
@@ -39,10 +40,10 @@ public class IrisDitheringShaderManager {
 	}
 
 	public static void clear() {
-		for (Entry<GlProgram, GlProgram> entry : MAP.entrySet()) {
+		for (Entry</*? if >= 26.3 {*/ExtendedShader/*? } else { *//*GlProgram*//*? }*/, /*? if >= 26.3 {*/ExtendedShader/*? } else { *//*GlProgram*//*? }*/> entry : MAP.entrySet()) {
 			try {
-				GlProgram original = entry.getKey();
-				GlProgram dithering = entry.getValue();
+				var original = entry.getKey();
+				var dithering = entry.getValue();
 				((ProgramContainer) original).ditheringLib$set(null);
 				dithering.close();
 			} catch (Exception ignored) { }
@@ -50,11 +51,11 @@ public class IrisDitheringShaderManager {
 		MAP.clear();
 	}
 
-	public static ShaderSupplier wrapWithDithering(ShaderSupplier original, Supplier<GlProgram> ditheringBuilder) {
-		Supplier<GlProgram> originalSupplier = original.shader();
+	public static ShaderSupplier wrapWithDithering(ShaderSupplier original, Supplier</*? if >= 26.3 {*/ExtendedShader/*? } else { *//*GlProgram*//*? }*/> ditheringBuilder) {
+		var originalSupplier = original.shader();
 
-		Supplier<GlProgram> wrapped = () -> {
-			GlProgram originalProgram = originalSupplier.get();
+		Supplier</*? if >= 26.3 {*/ExtendedShader/*? } else { *//*GlProgram*//*? }*/> wrapped = () -> {
+			var originalProgram = originalSupplier.get();
 			creatingDitheringShader = true;
 
 			//? if >=26.2 {
@@ -64,7 +65,7 @@ public class IrisDitheringShaderManager {
 			 *///?}
 
 			try {
-				GlProgram ditheringProgram = ditheringBuilder.get();
+				var ditheringProgram = ditheringBuilder.get();
 				if (ditheringProgram != null) {
 					register(originalProgram, ditheringProgram);
 					DitheringLibClient.LOGGER.info("Copied Iris GlProgram: \"{}\"", id);
@@ -77,6 +78,9 @@ public class IrisDitheringShaderManager {
 			return originalProgram;
 		};
 
-		return new ShaderSupplier(original.key(), original.id(), wrapped);
+		return new ShaderSupplier(original.key(),
+			//? if < 26.3
+			//original.id(),
+			wrapped);
 	}
 }

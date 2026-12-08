@@ -1,6 +1,10 @@
 package net.lopymine.dl.mixin.pipeline;
 
-//? if >=26.2 {
+//? if >= 26.3 {
+import com.mojang.renderpearl.api.pipeline.*;
+import com.mojang.renderpearl.api.vertex.*;
+//? } else {
+/*//? if >=26.2 {
 import com.mojang.blaze3d.PrimitiveTopology;
  //?}
 import com.mojang.blaze3d.pipeline.*;
@@ -9,6 +13,7 @@ import com.mojang.blaze3d.platform.*;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
 import com.mojang.blaze3d.vertex.VertexFormat.*;
+*///? }
 import java.util.*;
 import net.minecraft.client.renderer.ShaderDefines;
 import net.minecraft.resources.Identifier;
@@ -23,17 +28,22 @@ public interface RenderPipelineBuilderAccessor {
 	@Accessor("location")
 	Optional<Identifier> getLocation();
 
-	@Accessor("fragmentShader")
+	//? if >= 26.3 {
+	@Accessor("shaders")
+	Map<ShaderType, Identifier> getShaders();
+	//? } else {
+	/*@Accessor("fragmentShader")
 	Optional<Identifier> getFragmentShader();
 
 	@Accessor("vertexShader")
 	Optional<Identifier> getVertexShader();
+	*///? }
 
 	@Accessor("definesBuilder")
 	Optional<ShaderDefines.Builder> getDefinesBuilder();
 
 	@Accessor("bindGroupLayouts")
-	Optional<List<BindGroupLayout>> getBindGroupLayouts();
+	Optional</*? if >= 26.3 {*/Set/*?} else {*//*List*//*?}*/<BindGroupLayout>> getBindGroupLayouts();
 
 	@Accessor("depthStencilState")
 	Optional<DepthStencilState> getDepthStencilState();

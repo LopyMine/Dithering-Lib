@@ -1,6 +1,11 @@
 package net.lopymine.dl.mixin.pipeline;
 
-//? if >=26.2 {
+//? if >= 26.3 {
+import com.mojang.renderpearl.api.pipeline.*;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline.*;
+import com.mojang.renderpearl.api.vertex.*;
+//? } else {
+/*//? if >=26.2 {
 import com.mojang.blaze3d.PrimitiveTopology;
 //?}
 import com.mojang.blaze3d.pipeline.*;
@@ -11,6 +16,7 @@ import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
 import com.mojang.blaze3d.vertex.VertexFormat.*;
+*///? }
 import java.util.*;
 import net.lopymine.dl.DitheringLib;
 import net.lopymine.dl.client.DitheringLibClient;
@@ -30,10 +36,16 @@ public abstract class RenderPipelineBuilderMixin implements BuilderCopyDithering
 
 	//? if >=26.2 {
 	@Shadow private Optional<Identifier> location;
-	@Shadow private Optional<Identifier> fragmentShader;
+
+	//? if >= 26.3 {
+	@Shadow @Final private Map<ShaderType, Identifier> shaders;
+	//? } else {
+	/*@Shadow private Optional<Identifier> fragmentShader;
 	@Shadow private Optional<Identifier> vertexShader;
+	*///? }
+
 	@Shadow private Optional<ShaderDefines.Builder> definesBuilder;
-	@Shadow private Optional<List<BindGroupLayout>> bindGroupLayouts;
+	@Shadow private Optional</*? if >= 26.3 {*/Set/*?} else {*//*List*//*?}*/<BindGroupLayout>> bindGroupLayouts;
 	@Shadow public abstract Builder withBindGroupLayout(BindGroupLayout bindGroupLayout);
 	@Shadow private Optional<PolygonMode> polygonMode;
 	@Shadow private Optional<Boolean> cull;
@@ -127,12 +139,30 @@ public abstract class RenderPipelineBuilderMixin implements BuilderCopyDithering
 		RenderPipelineBuilderAccessor accessor = (RenderPipelineBuilderAccessor) builder;
 
 		this.location = accessor.getLocation().map((id) -> DitheringLib.id("%s/%s/dithering".formatted(id.getNamespace(), id.getPath())));
-		this.fragmentShader = Optional.of(VanillaDitheringShaderManager.createDitheringShaderId(accessor.getFragmentShader().orElseThrow()));
+
+		//? if >= 26.3 {
+		this.shaders.put(ShaderType.FRAGMENT, VanillaDitheringShaderManager.createDitheringShaderId(accessor.getShaders().get(ShaderType.FRAGMENT)));
+		//? } else {
+		/*this.fragmentShader = Optional.of(VanillaDitheringShaderManager.createDitheringShaderId(accessor.getFragmentShader().orElseThrow()));
+		 *///? }
 
 		//? if >=26.2 {
-		this.vertexShader     = accessor.getVertexShader();
+
+		//? if >= 26.3 {
+		if (accessor.getShaders().containsKey(ShaderType.VERTEX))
+			this.shaders.put(ShaderType.VERTEX, accessor.getShaders().get(ShaderType.VERTEX));
+		else
+			this.shaders.remove(ShaderType.VERTEX);
+		//? } else {
+		/*this.vertexShader     = accessor.getVertexShader();
+		*///? }
 		this.definesBuilder   = accessor.getDefinesBuilder();
-		this.bindGroupLayouts = accessor.getBindGroupLayouts().map(ArrayList::new);
+		this.bindGroupLayouts = accessor.getBindGroupLayouts()
+			//? if >= 26.3 {
+			.map(HashSet::new);
+			//? } else {
+			/*.map(ArrayList::new);
+			*///? }
 		this.withBindGroupLayout(BindGroupLayout.builder().withUniform("DitheringLibData", UniformType.UNIFORM_BUFFER).build());
 
 		this.depthStencilState = accessor.getDepthStencilState();

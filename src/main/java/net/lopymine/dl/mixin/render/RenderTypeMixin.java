@@ -2,8 +2,13 @@ package net.lopymine.dl.mixin.render;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.*;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+//? if >= 26.3 {
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.*;
+//? } else {
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
+ *///? }
 import net.lopymine.dl.client.DitheringLibClient;
 import net.lopymine.dl.compat.IrisAPI;
 import net.lopymine.dl.dithering.vanilla.*;
@@ -26,23 +31,35 @@ public class RenderTypeMixin {
 	private boolean ditheringLib$bl2;
 	@Unique
 	@Nullable
-	private RenderPipeline ditheringLib$lastRenderPipeline = null;
+	private /*? if >= 26.3 {*/CompiledRenderPipeline/*? } else {*//*RenderPipeline*//*? }*/ ditheringLib$lastRenderPipeline = null;
 	@Unique
 	@Nullable
-	private RenderPipeline ditheringLib$lastDitheringRenderPipeline = null;
+	private /*? if >= 26.3 {*/CompiledRenderPipeline/*? } else {*//*RenderPipeline*//*? }*/ ditheringLib$lastDitheringRenderPipeline = null;
 
 	@WrapOperation(
 			at = @At(
 					value = "INVOKE",
-					target = "Lcom/mojang/blaze3d/systems/RenderPass;setPipeline(Lcom/mojang/blaze3d/pipeline/RenderPipeline;)V"
+					//? if >= 26.3 {
+					target = "Lcom/mojang/renderpearl/api/commands/RenderPass;setPipeline(Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;)V"
+					//? } else {
+					/*target = "Lcom/mojang/blaze3d/systems/RenderPass;setPipeline(Lcom/mojang/blaze3d/pipeline/RenderPipeline;)V"
+					*///? }
 			),
-			//? if >=26.2 {
-			method = "drawFromBuffer(Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/IndexType;III)V"
-			//?} else {
+			//? if >= 26.3 {
+			method = "draw"
+			//? } else if >=26.2 {
+			/*method = "drawFromBuffer(Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/IndexType;III)V"
+			*///?} else {
 			/*method = "draw"
 			*///?}
 	)
-	private void swapRenderPipeline(RenderPass instance, RenderPipeline pipeline, Operation<Void> original) {
+	private void swapRenderPipeline(RenderPass instance,
+									//? if >= 26.3 {
+									CompiledRenderPipeline pipeline,
+									//? } else {
+									/*RenderPipeline pipeline,
+									*///? }
+									Operation<Void> original) {
 		boolean bl = IrisAPI.isShaderPackInUse();
 		boolean ditheringEnabled = RenderingMarker.API_DITHERING_RENDERING.get().isEnabled();
 
@@ -62,7 +79,7 @@ public class RenderTypeMixin {
 			this.ditheringLib$bl2 = true;
 			return;
 		}
-		RenderPipeline ditheringPipeline = VanillaDitheringShaderManager.getDitheringPipeline(pipeline);
+		var ditheringPipeline = VanillaDitheringShaderManager.getDitheringPipeline(pipeline);
 		if (ditheringPipeline != null) {
 			this.ditheringLib$lastRenderPipeline          = pipeline;
 			this.ditheringLib$lastDitheringRenderPipeline = ditheringPipeline;
@@ -76,15 +93,21 @@ public class RenderTypeMixin {
 
 	@Inject(
 			at = @At(
-					value = "INVOKE",
-					target = "Lcom/mojang/blaze3d/systems/RenderPass;setUniform(Ljava/lang/String;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V"
+				value = "INVOKE",
+				//? if >= 26.3 {
+				target = "Lcom/mojang/renderpearl/api/commands/RenderPass;setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;)V"
+				//? } else {
+				/*target = "Lcom/mojang/blaze3d/systems/RenderPass;setUniform(Ljava/lang/String;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V"
+				*///? }
 			),
-			//? if >=26.2 {
-			method = "drawFromBuffer(Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/IndexType;III)V"
-			//?} else {
+			//? if >= 26.3 {
+			method = "draw"
+			//? } else if >=26.2 {
+			/*method = "drawFromBuffer(Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/IndexType;III)V"
+			*///?} else {
 			/*method = "draw"
 			 *///?}
-	 	)
+		)
 	private void bindDitheringDataUniform(CallbackInfo ci, @Local RenderPass pass) {
 		if (!DitheringLibClient.isEnabled()) {
 			return;

@@ -1,6 +1,7 @@
 package net.lopymine.dl.mixin.iris;
 
-import com.mojang.blaze3d.opengl.GlStateManager;
+//? if < 26.3 {
+/*import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.irisshaders.iris.gl.blending.BlendModeOverride;
@@ -17,7 +18,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FallbackShader.class)
 public class FallbackShaderMixin {
-
 	@Unique private int ditheringLib$far = -1;
 	@Unique private int ditheringLib$near = -1;
 	@Unique private int ditheringLib$minValue = -1;
@@ -52,3 +52,4 @@ public class FallbackShaderMixin {
 		GL46C.glUniform1f(this.ditheringLib$pixelSize, data.getPixelSize());
 	}
 }
+*///? }

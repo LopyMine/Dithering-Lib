@@ -1,10 +1,21 @@
 package net.lopymine.dl.mixin.pipeline;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+//? if >= 26.3 {
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.renderpearl.frontend.FrontendRenderPipeline;
+//? } else {
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;
+*///? }
 import net.lopymine.dl.utils.IrisDitheringMarker;
 import org.spongepowered.asm.mixin.*;
 
-@Mixin(RenderPipeline.class)
+@Mixin({
+	//? if >= 26.3 {
+	FrontendRenderPipeline.class,
+	//? } else {
+	/*RenderPipeline.class,
+	*///? }
+})
 public class RenderPipelineMixin implements IrisDitheringMarker {
 
 	@Unique

@@ -1,6 +1,10 @@
 package net.lopymine.dl.api;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline.Builder;
+//? if >= 26.3 {
+import com.mojang.renderpearl.api.pipeline.RenderPipeline.Builder;
+//? } else {
+/*import com.mojang.blaze3d.pipeline.RenderPipeline.Builder;
+ *///? }
 import net.lopymine.dl.mixin.pipeline.RenderPipelineBuilderAccessor;
 
 public interface RenderPipelineBuilderConsumer {

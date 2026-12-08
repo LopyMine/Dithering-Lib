@@ -10,10 +10,14 @@
 		"TransformPatcherMixin",
 		"ShaderSynthesizerMixin",
 		"ExtendedShaderMixin",
-		"FallbackShaderMixin",
+		//? if < 26.3
+		//"FallbackShaderMixin",
 		"IrisRenderingPipelineMixin",
-		"GlRenderPipelineMixin",
-		"RenderPipelineMixin"
+		//? if < 26.3
+		//"GlRenderPipelineMixin",
+		"RenderPipelineMixin",
+		//? if >= 26.3
+		"ExtendedShader263Mixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

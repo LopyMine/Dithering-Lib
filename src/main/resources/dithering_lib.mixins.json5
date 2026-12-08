@@ -9,9 +9,15 @@
 		"pipeline.RenderPipelineBuilderMixin",
 		"pipeline.RenderPipelineBuilderAccessor",
 		"render.RenderTypeMixin",
-		"shader.GlDeviceMixin",
+		//? if >= 26.3 {
+		"shader.PipelineBuilderMixin",
+		//? } else {
+		/*"shader.GlDeviceMixin",
+		*///? }
 		"render.SubmitNodeStorageMixin",
-		//? if >=26.2 {
+		//? if >= 26.3
+		"render.FeatureRenderDispatcher263Mixin",
+		//? if >= 26.2 {
 		"render.FeatureRenderDispatcher262Mixin",
 		//?} else {
 		/*"render.FeatureRenderDispatcher261Mixin",

@@ -1,7 +1,13 @@
 package net.lopymine.dl.dithering.vanilla;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+//? if >= 26.3 {
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.pipeline.*;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline.Builder;
+//? } else {
+/*import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderPipeline.Builder;
+ *///? }
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import net.lopymine.dl.DitheringLib;
@@ -13,6 +19,8 @@ import org.jetbrains.annotations.Nullable;
 public class VanillaDitheringShaderManager {
 
 	private static final Map<RenderPipeline, RenderPipeline> MAP = new IdentityHashMap<>();
+	//? if >= 26.3
+	private static final Map<CompiledRenderPipeline, @Nullable CompiledRenderPipeline> COMPILED_MAP = new IdentityHashMap<>();
 
 	public static void createDitheringPipeline(RenderPipeline originalPipeline, Builder originalBuilder) {
 		Builder builder = RenderPipeline.builder();
@@ -26,6 +34,25 @@ public class VanillaDitheringShaderManager {
 	public static RenderPipeline getDitheringPipeline(RenderPipeline original) {
 		return MAP.get(original);
 	}
+
+	//? if >= 26.3 {
+	@Nullable
+	public static CompiledRenderPipeline getDitheringPipeline(CompiledRenderPipeline original) {
+		if (COMPILED_MAP.containsKey(original))
+			return COMPILED_MAP.get(original);
+
+		for (Map.Entry<RenderPipeline, RenderPipeline> entry : MAP.entrySet()) {
+			if (RenderSystem.getCompiledPipelineNullable(entry.getKey()) == original) {
+				CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(entry.getValue());
+				COMPILED_MAP.put(original, compiled);
+				return compiled;
+			}
+		}
+
+		COMPILED_MAP.put(original, null);
+		return null;
+	}
+	//? }
 
 	private static final Map<Identifier, Identifier> SHADER_IDS = new ConcurrentHashMap<>();
 
