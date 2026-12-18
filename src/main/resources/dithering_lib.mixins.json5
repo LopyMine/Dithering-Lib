@@ -6,7 +6,6 @@
 	"mixins": [],
 	"client": [
 		"pipeline.RenderPipelineBuilderMixin",
-		"pipeline.MinecraftMixin",
 		"shader.PipelineBuilderMixin",
 		"render.RenderTypeMixin",
 		"render.DynamicGpuDataMixin",

@@ -1,12 +1,13 @@
 package net.lopymine.dl.dithering.vanilla;
 
 import com.mojang.renderpearl.api.pipeline.*;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline.Snippet;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import net.lopymine.dl.DitheringLib;
 import net.lopymine.dl.client.DitheringLibClient;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.lopymine.dl.dithering.DitheringRenderPipelineManager;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,17 +17,9 @@ public class VanillaDitheringShaderManager {
 			.withUniform("DitheringLibData", UniformType.UNIFORM_BUFFER)
 			.build();
 
-	private static final Map<RenderPipeline, DitheringPipelines> MAP = new IdentityHashMap<>();
+	private static final DitheringPipelines NONE = new DitheringPipelines(null, null, null);
 
-	public static void createDitheringPipeline(RenderPipeline originalPipeline, Snippet originalSnippet) {
-		Identifier fragmentShader = originalPipeline.getShaders().get(ShaderType.FRAGMENT);
-		if (fragmentShader == null) {
-			return;
-		}
-		DitheringPipelines pipelines = new DitheringPipelines(originalPipeline, originalSnippet, createDitheringShaderId(fragmentShader));
-		RenderPipelines.register(pipelines.get(originalPipeline.isCull()));
-		MAP.put(originalPipeline, pipelines);
-	}
+	private static final Map<RenderPipeline, DitheringPipelines> MAP = new IdentityHashMap<>();
 
 	@Nullable
 	public static RenderPipeline getDitheringPipeline(RenderPipeline original) {
@@ -35,11 +28,20 @@ public class VanillaDitheringShaderManager {
 
 	@Nullable
 	public static RenderPipeline getDitheringPipeline(RenderPipeline original, @Nullable Boolean culling) {
-		DitheringPipelines pipelines = MAP.get(original);
-		if (pipelines == null) {
+		DitheringPipelines pipelines = MAP.computeIfAbsent(original, VanillaDitheringShaderManager::createDitheringPipelines);
+		if (pipelines == NONE) {
 			return null;
 		}
 		return pipelines.get(culling == null ? original.isCull() : culling);
+	}
+
+	private static DitheringPipelines createDitheringPipelines(RenderPipeline original) {
+		Snippet snippet = DitheringRenderPipelineManager.takePipelineSnippet(original);
+		Identifier fragmentShader = original.getShaders().get(ShaderType.FRAGMENT);
+		if (snippet == null || !VanillaDitheringTargets.isTarget(fragmentShader)) {
+			return NONE;
+		}
+		return new DitheringPipelines(original, snippet, createDitheringShaderId(fragmentShader));
 	}
 
 	private static final Map<Identifier, Identifier> SHADER_IDS = new ConcurrentHashMap<>();
