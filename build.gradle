@@ -16,9 +16,9 @@ mossyDependencies {
 	parchment = prop("build.parchment")
 
 	additional {
-		if (sc.current.project.contains("1.21.11") || sc.current.project.contains("neoforge")) {
-			override("mossyCompileOnly", "iris")
+		if (sc.current.project.contains("neoforge")) {
 			override("mossyCompileOnly", "sodium")
+			override("mossyCompileOnly", "iris")
 		}
 	}
 }
@@ -31,28 +31,18 @@ if (sc.current.project.contains("fabric")) {
 	}
 }
 
-//mossyResources {
-//	customProperty("mossylib_version", MossyUtils.substringBefore(prop("dep.mossylib"), "+"))
-//}
-
-stonecutter {
-	replacements.string(current.parsed >= "26.1") {
-		replace("net.minecraft.client.gui.GuiGraphics", "net.minecraft.client.gui.GuiGraphicsExtractor")
-		replace("GuiGraphics", "GuiGraphicsExtractor")
-		replace("context.drawString(", "context.text(")
-		replace("context.renderItem(", "context.item(")
-		replace("graphics.drawString(", "graphics.text(")
-		replace("graphics.renderItem(", "graphics.item(")
-		replace("ClickType", "ContainerInput")
-		replace("atlas.location()", "atlas.location()")
-	}
-
-	replacements.string(current.parsed >= "1.21.11") {
-		replace("import net.minecraft.Util;", "import net.minecraft.util.Util;")
+afterEvaluate {
+	def neoForge = project.extensions.findByName("neoForge")
+	if (neoForge != null) {
+		neoForge.runs.configureEach {
+			systemProperty("neoforge.warnings.logofile.hide", "true")
+		}
 	}
 }
 
-
+//mossyResources {
+//	customProperty("mossylib_version", MossyUtils.substringBefore(prop("dep.mossylib"), "+"))
+//}
 
 publishing {
 	repositories {

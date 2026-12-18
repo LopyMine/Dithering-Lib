@@ -1,14 +1,12 @@
 package net.lopymine.dl.mixin.render;
 
-//? if >=26.2 {
-import net.minecraft.client.renderer.feature.phase.FeatureRenderPhase;
 import java.util.function.Consumer;
-//?}
 import net.lopymine.dl.client.DitheringLibClient;
 import net.lopymine.dl.dithering.*;
 import net.lopymine.dl.thing.RenderingMarker;
 import net.lopymine.dl.utils.*;
 import net.minecraft.client.renderer.*;
+import net.minecraft.client.renderer.feature.phase.FeatureRenderPhase;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
@@ -16,6 +14,9 @@ import org.spongepowered.asm.mixin.injection.callback.*;
 
 @Mixin(SubmitNodeStorage.class)
 public class SubmitNodeStorageMixin implements DitheringMarker {
+
+	@Shadow
+	private boolean useImprovedTransparency;
 
 	@Unique
 	private boolean ditheringStorage = false;
@@ -38,31 +39,21 @@ public class SubmitNodeStorageMixin implements DitheringMarker {
 		cir.setReturnValue(submitNodeCollection);
 	}
 
-	//? if >=26.2 {
 	@Inject(at = @At("HEAD"), method = "drainPhases")
-	private void endFrameDitheringStorage(Consumer<FeatureRenderPhase<?>> consumer, CallbackInfo ci) {
+	private void drainDitheringStorage(Consumer<FeatureRenderPhase<?>> consumer, CallbackInfo ci) {
 		if (this.ditheringStorage || this.ditheringLib$storage == null) {
 			return;
 		}
 		this.ditheringLib$storage.drainPhases(consumer);
 	}
-	//?} else {
-	/*@Inject(at = @At("HEAD"), method = "endFrame")
-		private void endFrameDitheringStorage(CallbackInfo ci) {
-			if (this.ditheringStorage || this.ditheringLib$storage == null) {
-				return;
-			}
-			this.ditheringLib$storage.endFrame();
-		}
 
-	@Inject(at = @At("HEAD"), method = "clear")
-	private void clearDitheringStorage(CallbackInfo ci) {
+	@Inject(at = @At("HEAD"), method = "setUseImprovedTransparency")
+	private void setUseImprovedTransparencyForDitheringStorage(boolean useImprovedTransparency, CallbackInfo ci) {
 		if (this.ditheringStorage || this.ditheringLib$storage == null) {
 			return;
 		}
-		this.ditheringLib$storage.clear();
+		this.ditheringLib$storage.setUseImprovedTransparency(useImprovedTransparency);
 	}
-	*///?}
 
 	@Override
 	public void ditheringLib$setDithering(boolean bl) {
@@ -81,6 +72,7 @@ public class SubmitNodeStorageMixin implements DitheringMarker {
 		}
 		if (this.ditheringLib$storage == null) {
 			this.ditheringLib$storage = DitheringRenderManager.createDitheringStorage();
+			this.ditheringLib$storage.setUseImprovedTransparency(this.useImprovedTransparency);
 		}
 		return this.ditheringLib$storage;
 	}

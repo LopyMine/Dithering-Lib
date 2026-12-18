@@ -9,6 +9,16 @@ public class IrisShaderPatcher {
 
 	private static final Pattern MAIN_PATTERN = Pattern.compile("void\\s+main\\s*\\(\\s*(?:void)?\\s*\\)\\s*\\{");
 
+	private static final String DATA_BLOCK = """
+		layout(std140) uniform DitheringLibData {
+		    float DitheringLibFar;
+		    float DitheringLibNear;
+		    float DitheringLibMinValue;
+		    float DitheringLibFixedValue;
+		    float DitheringLibPixelSize;
+		};
+		""";
+
 	private static final String DITHER_BODY = """
 		const mat4 DITHERING_LIB_MAT = mat4(
 		    1.0 / 17.0,  9.0 / 17.0,  3.0 / 17.0,  11.0 / 17.0,
@@ -63,11 +73,7 @@ public class IrisShaderPatcher {
 		StringBuilder header = new StringBuilder();
 		header.append(MARKER).append(" begin\n");
 
-		header.append("uniform float DitheringLibFar;\n");
-		header.append("uniform float DitheringLibNear;\n");
-		header.append("uniform float DitheringLibMinValue;\n");
-		header.append("uniform float DitheringLibFixedValue;\n");
-		header.append("uniform float DitheringLibPixelSize;\n");
+		header.append(DATA_BLOCK);
 
 		if (!source.contains("viewWidth")) {
 			header.append("uniform float viewWidth;\n");

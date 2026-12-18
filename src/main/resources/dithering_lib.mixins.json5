@@ -5,21 +5,16 @@
 	"compatibilityLevel": "JAVA_${java}",
 	"mixins": [],
 	"client": [
-		"pipeline.RenderPipelineMixin",
 		"pipeline.RenderPipelineBuilderMixin",
-		"pipeline.RenderPipelineBuilderAccessor",
+		"pipeline.MinecraftMixin",
+		"shader.PipelineBuilderMixin",
 		"render.RenderTypeMixin",
-		"shader.GlDeviceMixin",
+		"render.DynamicGpuDataMixin",
 		"render.SubmitNodeStorageMixin",
-		//? if >=26.2 {
-		"render.FeatureRenderDispatcher262Mixin",
-		//?} else {
-		/*"render.FeatureRenderDispatcher261Mixin",
-		*///?}
-		"debug.EntityRenderDispatcherMixin",
-		"debug.LevelRendererMixin",
 		"render.SubmitNodeCollectionMixin",
-		"pipeline.MinecraftMixin"
+		"render.PreparedFrameMixin",
+		"debug.EntityRenderDispatcherMixin",
+		"debug.LevelRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

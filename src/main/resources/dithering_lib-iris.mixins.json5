@@ -9,11 +9,9 @@
 		"ShaderCreatorMixin",
 		"TransformPatcherMixin",
 		"ShaderSynthesizerMixin",
-		"ExtendedShaderMixin",
-		"FallbackShaderMixin",
 		"IrisRenderingPipelineMixin",
-		"GlRenderPipelineMixin",
-		"RenderPipelineMixin"
+		"ExtendedShaderMixin",
+		"ShaderMapMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

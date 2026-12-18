@@ -1,11 +1,9 @@
 package net.lopymine.dl.mixin.iris;
 
 import com.google.common.collect.ImmutableSet;
-import com.mojang.blaze3d.opengl.GlProgram;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.renderpearl.api.vertex.VertexFormat;
 import java.util.function.Supplier;
 import net.irisshaders.iris.gl.blending.*;
-import net.irisshaders.iris.gl.framebuffer.GlFramebuffer;
 import net.irisshaders.iris.gl.state.*;
 import net.irisshaders.iris.pipeline.*;
 import net.irisshaders.iris.pipeline.programs.*;
@@ -26,13 +24,9 @@ public class ShaderCreatorMixin {
 	@Inject(method = "create", at = @At("RETURN"), cancellable = true)
 	private static void ditheringLib$createDitheringCopy(
 			WorldRenderingPipeline pipeline, String name, ShaderKey shaderKey, ProgramSource source, ProgramId programId,
-			GlFramebuffer writingToBeforeTranslucent, GlFramebuffer writingToAfterTranslucent, AlphaTest fallbackAlpha,
-			VertexFormat vertexFormat, ShaderAttributeInputs inputs, FrameUpdateNotifier updateNotifier,
+			AlphaTest fallbackAlpha, VertexFormat vertexFormat, ShaderAttributeInputs inputs, FrameUpdateNotifier updateNotifier,
 			IrisRenderingPipeline parent, Supplier<ImmutableSet<Integer>> flipped, FogMode fogMode, boolean isIntensity,
-			boolean isFullbright, boolean isShadowPass, boolean isLines, CustomUniforms customUniforms,
-			//? if >=26.2 {
-			Patch patch,
-			//?}
+			boolean isFullbright, boolean isShadowPass, boolean isLines, CustomUniforms customUniforms, Patch patch,
 			CallbackInfoReturnable<ShaderSupplier> cir
 	) {
 		if (!DitheringLibClient.isEnabled() || IrisDitheringShaderManager.creatingDitheringShader) {
@@ -42,15 +36,12 @@ public class ShaderCreatorMixin {
 			return;
 		}
 
-		Supplier<GlProgram> ditheringBuilder = () -> {
+		Supplier<ExtendedShader> ditheringBuilder = () -> {
 			try {
 				return ShaderCreator.create(
-						pipeline, name, shaderKey, source, programId, writingToBeforeTranslucent, writingToAfterTranslucent,
-						fallbackAlpha, vertexFormat, inputs, updateNotifier, parent, flipped, fogMode, isIntensity,
-						isFullbright, isShadowPass, isLines, customUniforms
-						//? if >=26.2 {
-						, patch
-						//?}
+						pipeline, IrisDitheringShaderManager.getDitheringName(name), shaderKey, source, programId, fallbackAlpha,
+						vertexFormat, inputs, updateNotifier, parent, flipped, fogMode, isIntensity, isFullbright, isShadowPass,
+						isLines, customUniforms, patch
 				).shader().get();
 			} catch (java.io.IOException e) {
 				throw new RuntimeException(e);
@@ -62,9 +53,9 @@ public class ShaderCreatorMixin {
 
 	@Inject(at = @At("RETURN"), method = "createFallback", cancellable = true)
 	private static void ditheringLib$createDitheringCopy2(
-			String name, ShaderKey shaderKey, GlFramebuffer writingToBeforeTranslucent, GlFramebuffer writingToAfterTranslucent,
-			AlphaTest alpha, VertexFormat vertexFormat, BlendModeOverride blendModeOverride, IrisRenderingPipeline parent, FogMode fogMode,
-			boolean entityLighting, boolean isGlint, boolean isText, boolean intensityTex, boolean isFullbright,
+			String name, ShaderKey shaderKey, AlphaTest alpha, VertexFormat vertexFormat, BlendModeOverride blendModeOverride,
+			IrisRenderingPipeline parent, FogMode fogMode, boolean entityLighting, boolean isGlint, boolean isText,
+			boolean intensityTex, boolean isFullbright,
 			CallbackInfoReturnable<ShaderSupplier> cir
 	) {
 		if (!DitheringLibClient.isEnabled() || IrisDitheringShaderManager.creatingDitheringShader) {
@@ -74,11 +65,12 @@ public class ShaderCreatorMixin {
 			return;
 		}
 
-		Supplier<GlProgram> ditheringBuilder = () -> {
+		Supplier<ExtendedShader> ditheringBuilder = () -> {
 			try {
 				return ShaderCreator.createFallback(
-						name, shaderKey, writingToBeforeTranslucent, writingToAfterTranslucent, alpha, vertexFormat, blendModeOverride,
-						parent, fogMode, entityLighting, isGlint, isText, intensityTex, isFullbright).shader().get();
+						IrisDitheringShaderManager.getDitheringName(name), shaderKey, alpha, vertexFormat, blendModeOverride,
+						parent, fogMode, entityLighting, isGlint, isText, intensityTex, isFullbright
+				).shader().get();
 			} catch (java.io.IOException e) {
 				throw new RuntimeException(e);
 			}

@@ -1,8 +1,7 @@
 package net.lopymine.dl.dithering;
 
 import lombok.*;
-import net.lopymine.dl.dithering.vanilla.VanillaDitheringDataBuffer;
-import net.lopymine.dl.thing.RenderingMarker;
+import org.jetbrains.annotations.Nullable;
 
 @Getter
 @Setter
@@ -16,6 +15,8 @@ public class DitheringData {
 	private float minValue = 0.0F;
 	private float fixedValue = 1.0F;
 	private float pixelSize = 10.0F;
+	@Nullable
+	private Boolean culling = null;
 
 	public void push() {
 		CURRENT_DITHERING_DATA.set(this);

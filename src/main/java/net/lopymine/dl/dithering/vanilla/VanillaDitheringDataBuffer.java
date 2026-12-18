@@ -1,10 +1,11 @@
 package net.lopymine.dl.dithering.vanilla;
 
 import com.mojang.blaze3d.buffers.*;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import java.nio.ByteBuffer;
 import net.lopymine.dl.dithering.DitheringData;
-import org.lwjgl.system.MemoryStack;
+import net.minecraft.client.renderer.*;
+import org.jetbrains.annotations.Nullable;
 
 public class VanillaDitheringDataBuffer {
 
@@ -16,22 +17,56 @@ public class VanillaDitheringDataBuffer {
 			.putFloat()
 			.get();
 
-	private static final GpuBuffer BUFFER = RenderSystem.getDevice().createBuffer(() -> "VanillaDitheringDataBuffer UBO", 136, SIZE);
+	@Nullable
+	private static DynamicGpuDataStorageMapped<Entry> storage;
+	@Nullable
+	private static GpuBufferSlice current;
 
 	public static void update(DitheringData data) {
-		try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-			ByteBuffer byteBuffer = Std140Builder.onStack(memoryStack, SIZE)
-					.putFloat(data.getFar())
-					.putFloat(data.getNear())
-					.putFloat((float) Math.clamp(data.getMinValue(), 0.0, 1.0F))
-					.putFloat((float) Math.clamp(data.getFixedValue(), 0.0, 1.0F))
-					.putFloat(data.getPixelSize())
-					.get();
-			RenderSystem.getDevice().createCommandEncoder().writeToBuffer(BUFFER.slice(), byteBuffer);
+		current = getStorage().writeData(Entry.of(data));
+	}
+
+	public static GpuBufferSlice getBuffer() {
+		if (current == null) {
+			update(new DitheringData());
+		}
+		return current;
+	}
+
+	public static void endFrame() {
+		current = null;
+		if (storage != null) {
+			storage.endFrame();
 		}
 	}
 
-	public static GpuBuffer getBuffer() {
-		return BUFFER;
+	private static DynamicGpuDataStorageMapped<Entry> getStorage() {
+		if (storage == null) {
+			storage = new DynamicGpuDataStorageMapped<>("VanillaDitheringDataBuffer UBO", SIZE, 128, 4);
+		}
+		return storage;
+	}
+
+	private record Entry(float far, float near, float minValue, float fixedValue, float pixelSize) implements DynamicGpuDataStorage.DynamicGpuData {
+
+		private static Entry of(DitheringData data) {
+			return new Entry(
+					data.getFar(),
+					data.getNear(),
+					(float) Math.clamp(data.getMinValue(), 0.0, 1.0F),
+					(float) Math.clamp(data.getFixedValue(), 0.0, 1.0F),
+					data.getPixelSize()
+			);
+		}
+
+		@Override
+		public void write(ByteBuffer byteBuffer) {
+			Std140Builder.intoBuffer(byteBuffer)
+					.putFloat(this.far)
+					.putFloat(this.near)
+					.putFloat(this.minValue)
+					.putFloat(this.fixedValue)
+					.putFloat(this.pixelSize);
+		}
 	}
 }

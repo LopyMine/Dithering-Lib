@@ -1,97 +1,82 @@
 package net.lopymine.dl.mixin.render;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.*;
-import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.systems.RenderPass;
+import com.llamalad7.mixinextras.sugar.*;
+import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.*;
 import net.lopymine.dl.client.DitheringLibClient;
 import net.lopymine.dl.compat.IrisAPI;
+import net.lopymine.dl.dithering.DitheringData;
 import net.lopymine.dl.dithering.vanilla.*;
 import net.lopymine.dl.thing.RenderingMarker;
-import net.lopymine.dl.utils.IrisDitheringMarker;
-import net.minecraft.client.renderer.rendertype.*;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.client.renderer.StagedVertexBuffer.ExecuteInfo;
+import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-//? if >=26.2 {
 @Mixin(PreparedRenderType.class)
-//?} else {
-/*@Mixin(RenderType.class)
- *///?}
 public class RenderTypeMixin {
 
-	@Unique
-	private boolean ditheringLib$bl2;
-	@Unique
-	@Nullable
-	private RenderPipeline ditheringLib$lastRenderPipeline = null;
-	@Unique
-	@Nullable
-	private RenderPipeline ditheringLib$lastDitheringRenderPipeline = null;
+	@WrapMethod(method = "draw")
+	private void markIrisDitheringPipeline(ExecuteInfo info, RenderPass renderPass, RenderPipeline renderPipeline, Operation<Void> original) {
+		if (!this.isDitheringRendering() || !IrisAPI.isShaderPackInUse()) {
+			original.call(info, renderPass, renderPipeline);
+			return;
+		}
+		RenderingMarker irisMarker = RenderingMarker.IRIS_DITHERING_PIPELINE.get();
+		irisMarker.setEnabled(true);
+		try {
+			original.call(info, renderPass, renderPipeline);
+		} finally {
+			irisMarker.setEnabled(false);
+		}
+	}
 
 	@WrapOperation(
 			at = @At(
 					value = "INVOKE",
-					target = "Lcom/mojang/blaze3d/systems/RenderPass;setPipeline(Lcom/mojang/blaze3d/pipeline/RenderPipeline;)V"
+					target = "Lcom/mojang/blaze3d/systems/RenderSystem;getCompiledPipeline(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;"
 			),
-			//? if >=26.2 {
-			method = "drawFromBuffer(Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/IndexType;III)V"
-			//?} else {
-			/*method = "draw"
-			*///?}
+			method = "draw"
 	)
-	private void swapRenderPipeline(RenderPass instance, RenderPipeline pipeline, Operation<Void> original) {
-		boolean bl = IrisAPI.isShaderPackInUse();
-		boolean ditheringEnabled = RenderingMarker.API_DITHERING_RENDERING.get().isEnabled();
-
-		((IrisDitheringMarker) pipeline).ditheringLib$setDithering(ditheringEnabled && bl);
-		if (!ditheringEnabled || !DitheringLibClient.isEnabled()) {
-			this.ditheringLib$bl2 = false;
-			original.call(instance, pipeline);
-			return;
+	private CompiledRenderPipeline swapRenderPipeline(RenderPipeline pipeline, Operation<CompiledRenderPipeline> original, @Share("dithering") LocalBooleanRef dithering) {
+		dithering.set(false);
+		if (!this.isDitheringRendering()) {
+			return original.call(pipeline);
 		}
-		if (bl) {
-			this.ditheringLib$bl2 = false;
-			original.call(instance, pipeline);
-			return;
+		if (RenderingMarker.IRIS_DITHERING_PIPELINE.get().isEnabled()) {
+			dithering.set(true);
+			return original.call(pipeline);
 		}
-		if (this.ditheringLib$lastRenderPipeline == pipeline) {
-			original.call(instance, this.ditheringLib$lastDitheringRenderPipeline);
-			this.ditheringLib$bl2 = true;
-			return;
+		DitheringData data = DitheringData.CURRENT_DITHERING_DATA.get();
+		RenderPipeline ditheringPipeline = VanillaDitheringShaderManager.getDitheringPipeline(pipeline, data == null ? null : data.getCulling());
+		if (ditheringPipeline == null) {
+			return original.call(pipeline);
 		}
-		RenderPipeline ditheringPipeline = VanillaDitheringShaderManager.getDitheringPipeline(pipeline);
-		if (ditheringPipeline != null) {
-			this.ditheringLib$lastRenderPipeline          = pipeline;
-			this.ditheringLib$lastDitheringRenderPipeline = ditheringPipeline;
-			original.call(instance, ditheringPipeline);
-			this.ditheringLib$bl2 = true;
-			return;
-		}
-		original.call(instance, pipeline);
-		this.ditheringLib$bl2 = false;
+		dithering.set(true);
+		return original.call(ditheringPipeline);
 	}
 
 	@Inject(
 			at = @At(
 					value = "INVOKE",
-					target = "Lcom/mojang/blaze3d/systems/RenderPass;setUniform(Ljava/lang/String;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V"
+					target = "Lcom/mojang/renderpearl/api/commands/RenderPass;setUniform(Ljava/lang/String;Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;)V",
+					shift = At.Shift.AFTER
 			),
-			//? if >=26.2 {
-			method = "drawFromBuffer(Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/buffers/GpuBuffer;Lcom/mojang/blaze3d/IndexType;III)V"
-			//?} else {
-			/*method = "draw"
-			 *///?}
-	 	)
-	private void bindDitheringDataUniform(CallbackInfo ci, @Local RenderPass pass) {
-		if (!DitheringLibClient.isEnabled()) {
-			return;
-		}
-		if (!this.ditheringLib$bl2) {
+			method = "draw"
+	)
+	private void bindDitheringDataUniform(CallbackInfo ci, @Local(argsOnly = true) RenderPass pass, @Share("dithering") LocalBooleanRef dithering) {
+		if (!dithering.get()) {
 			return;
 		}
 		pass.setUniform("DitheringLibData", VanillaDitheringDataBuffer.getBuffer());
+	}
+
+	@Unique
+	private boolean isDitheringRendering() {
+		return DitheringLibClient.isEnabled() && RenderingMarker.API_DITHERING_RENDERING.get().isEnabled();
 	}
 }
