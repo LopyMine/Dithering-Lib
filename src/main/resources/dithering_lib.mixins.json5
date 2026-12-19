@@ -11,12 +11,14 @@
 		"render.RenderTypeMixin",
 		"shader.GlDeviceMixin",
 		"render.SubmitNodeStorageMixin",
+		"render.GlCommandEncoderMixin",
 		//? if >=26.2 {
 		"render.FeatureRenderDispatcher262Mixin",
 		//?} else {
 		/*"render.FeatureRenderDispatcher261Mixin",
 		*///?}
 		"debug.EntityRenderDispatcherMixin",
+		"debug.EntityRenderStateMixin",
 		"debug.LevelRendererMixin",
 		"render.SubmitNodeCollectionMixin",
 		"pipeline.MinecraftMixin"

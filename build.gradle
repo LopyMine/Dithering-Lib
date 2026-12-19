@@ -31,6 +31,15 @@ if (sc.current.project.contains("fabric")) {
 	}
 }
 
+afterEvaluate {
+	def neoForge = project.extensions.findByName("neoForge")
+	if (neoForge != null) {
+		neoForge.runs.configureEach {
+			systemProperty("neoforge.warnings.logofile.hide", "true")
+		}
+	}
+}
+
 //mossyResources {
 //	customProperty("mossylib_version", MossyUtils.substringBefore(prop("dep.mossylib"), "+"))
 //}

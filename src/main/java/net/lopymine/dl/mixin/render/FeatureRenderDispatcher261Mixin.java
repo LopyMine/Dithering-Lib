@@ -59,6 +59,7 @@ public abstract class FeatureRenderDispatcher261Mixin {
 			return original.call(instance);
 		}
 
+		this.bufferSource.endBatch();
 		SubmitNodeCollection collection = (SubmitNodeCollection) original.call(instance);
 		DitheringData data = ((DitheringDataContainer) collection).ditheringLib$getData();
 		if (data == null) {

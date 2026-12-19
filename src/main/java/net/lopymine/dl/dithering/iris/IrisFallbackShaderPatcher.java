@@ -25,6 +25,9 @@ public class IrisFallbackShaderPatcher {
 		}
 
 		float dithering_lib_visibility(float cameraDistance, float far, float near, float minValue, float fixedValue) {
+		    if (DitheringLibDistance >= 0.0) {
+		        cameraDistance = mix(DitheringLibDistance, cameraDistance, DitheringLibDistanceBlend);
+		    }
 		    if (far == 0.0 && near == 0.0 && minValue == 0.0) {
 		        return fixedValue;
 		    }
@@ -32,11 +35,30 @@ public class IrisFallbackShaderPatcher {
 		    return dithering_lib_easeInOutCubic(v);
 		}
 
+		int dithering_lib_bayer8(int x, int y) {
+		    int rank = 0;
+		    for (int i = 0; i < 3; i++) {
+		        int xb = (x >> i) & 1;
+		        int yb = (y >> i) & 1;
+		        rank = rank * 4 + 2 * (xb ^ yb) + xb;
+		    }
+		    return rank;
+		}
+
 		void dithering_lib_applyDither(float progress, vec2 fragCoord, float ditherPixelSize) {
 		    vec2 cell = fragCoord / ditherPixelSize;
-		    int x = int(cell.x);
-		    int y = int(cell.y);
-		    if (progress < DITHERING_LIB_MAT[x % 4][y % 4]) {
+		    int size = int(DitheringLibPatternSize + 0.5);
+		    int levels = size * size;
+		    int x = (int(cell.x) + int(DitheringLibOffsetX)) % size;
+		    int y = (int(cell.y) + int(DitheringLibOffsetY)) % size;
+		    int rank;
+		    if (size == 8) {
+		        rank = dithering_lib_bayer8(x, y);
+		    } else {
+		        rank = int(DITHERING_LIB_MAT[x][y] * 17.0 + 0.5) - 1;
+		    }
+		    float threshold = float((rank + int(DitheringLibRotation)) % levels + 1) / float(levels + 1);
+		    if (progress < threshold) {
 		        discard;
 		    }
 		}
@@ -62,6 +84,12 @@ public class IrisFallbackShaderPatcher {
 		header.append("uniform float DitheringLibMinValue;\n");
 		header.append("uniform float DitheringLibFixedValue;\n");
 		header.append("uniform float DitheringLibPixelSize;\n");
+		header.append("uniform float DitheringLibRotation;\n");
+		header.append("uniform float DitheringLibOffsetX;\n");
+		header.append("uniform float DitheringLibOffsetY;\n");
+		header.append("uniform float DitheringLibDistance;\n");
+		header.append("uniform float DitheringLibDistanceBlend;\n");
+		header.append("uniform float DitheringLibPatternSize;\n");
 		header.append(DITHER_BODY);
 		header.append(MARKER).append(" end\n\n");
 

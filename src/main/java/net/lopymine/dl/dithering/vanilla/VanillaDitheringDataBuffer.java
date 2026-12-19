@@ -14,6 +14,12 @@ public class VanillaDitheringDataBuffer {
 			.putFloat()
 			.putFloat()
 			.putFloat()
+			.putFloat()
+			.putFloat()
+			.putFloat()
+			.putFloat()
+			.putFloat()
+			.putFloat()
 			.get();
 
 	private static final GpuBuffer BUFFER = RenderSystem.getDevice().createBuffer(() -> "VanillaDitheringDataBuffer UBO", 136, SIZE);
@@ -26,6 +32,12 @@ public class VanillaDitheringDataBuffer {
 					.putFloat((float) Math.clamp(data.getMinValue(), 0.0, 1.0F))
 					.putFloat((float) Math.clamp(data.getFixedValue(), 0.0, 1.0F))
 					.putFloat(data.getPixelSize())
+					.putFloat(data.getPatternRotation())
+					.putFloat(data.getPatternOffsetX())
+					.putFloat(data.getPatternOffsetY())
+					.putFloat(data.getDistance() == null ? -1.0F : data.getDistance())
+					.putFloat((float) Math.clamp(data.getDistanceBlend(), 0.0, 1.0F))
+					.putFloat(data.getPatternSize())
 					.get();
 			RenderSystem.getDevice().createCommandEncoder().writeToBuffer(BUFFER.slice(), byteBuffer);
 		}

@@ -9,6 +9,12 @@ public class IrisShaderPatcher {
 
 	private static final Pattern MAIN_PATTERN = Pattern.compile("void\\s+main\\s*\\(\\s*(?:void)?\\s*\\)\\s*\\{");
 
+	//? if >=26.2 {
+	private static final String FRAG_DEPTH = "1.0 - gl_FragCoord.z";
+	//?} else {
+	/*private static final String FRAG_DEPTH = "gl_FragCoord.z";
+	*///?}
+
 	private static final String DITHER_BODY = """
 		const mat4 DITHERING_LIB_MAT = mat4(
 		    1.0 / 17.0,  9.0 / 17.0,  3.0 / 17.0,  11.0 / 17.0,
@@ -24,6 +30,9 @@ public class IrisShaderPatcher {
 		}
 
 		float dithering_lib_visibility(float cameraDistance, float far, float near, float minValue, float fixedValue) {
+		    if (DitheringLibDistance >= 0.0) {
+		        cameraDistance = mix(DitheringLibDistance, cameraDistance, DitheringLibDistanceBlend);
+		    }
 		    if (far == 0.0 && near == 0.0 && minValue == 0.0) {
 		        return fixedValue;
 		    }
@@ -32,20 +41,39 @@ public class IrisShaderPatcher {
 		}
 
 		float dithering_lib_cameraDistance() {
-		    vec3 ndc = vec3(gl_FragCoord.xy / vec2(viewWidth, viewHeight), gl_FragCoord.z) * 2.0 - 1.0;
+		    vec3 ndc = vec3(gl_FragCoord.xy / vec2(viewWidth, viewHeight), DITHERING_LIB_FRAG_DEPTH) * 2.0 - 1.0;
 		    vec4 viewPos = gbufferProjectionInverse * vec4(ndc, 1.0);
 		    return length(viewPos.xyz / viewPos.w);
 		}
 
+		int dithering_lib_bayer8(int x, int y) {
+		    int rank = 0;
+		    for (int i = 0; i < 3; i++) {
+		        int xb = (x >> i) & 1;
+		        int yb = (y >> i) & 1;
+		        rank = rank * 4 + 2 * (xb ^ yb) + xb;
+		    }
+		    return rank;
+		}
+
 		void dithering_lib_applyDither(float progress, vec2 fragCoord, float ditherPixelSize) {
 		    vec2 cell = fragCoord / ditherPixelSize;
-		    int x = int(cell.x);
-		    int y = int(cell.y);
-		    if (progress < DITHERING_LIB_MAT[x % 4][y % 4]) {
+		    int size = int(DitheringLibPatternSize + 0.5);
+		    int levels = size * size;
+		    int x = (int(cell.x) + int(DitheringLibOffsetX)) % size;
+		    int y = (int(cell.y) + int(DitheringLibOffsetY)) % size;
+		    int rank;
+		    if (size == 8) {
+		        rank = dithering_lib_bayer8(x, y);
+		    } else {
+		        rank = int(DITHERING_LIB_MAT[x][y] * 17.0 + 0.5) - 1;
+		    }
+		    float threshold = float((rank + int(DitheringLibRotation)) % levels + 1) / float(levels + 1);
+		    if (progress < threshold) {
 		        discard;
 		    }
 		}
-		""";
+		""".replace("DITHERING_LIB_FRAG_DEPTH", FRAG_DEPTH);
 
 	private static final String CALL_BLOCK =
 		"\n\tfloat dithering_lib_progress = dithering_lib_visibility(dithering_lib_cameraDistance(), DitheringLibFar, DitheringLibNear, DitheringLibMinValue, DitheringLibFixedValue);\n"
@@ -68,6 +96,12 @@ public class IrisShaderPatcher {
 		header.append("uniform float DitheringLibMinValue;\n");
 		header.append("uniform float DitheringLibFixedValue;\n");
 		header.append("uniform float DitheringLibPixelSize;\n");
+		header.append("uniform float DitheringLibRotation;\n");
+		header.append("uniform float DitheringLibOffsetX;\n");
+		header.append("uniform float DitheringLibOffsetY;\n");
+		header.append("uniform float DitheringLibDistance;\n");
+		header.append("uniform float DitheringLibDistanceBlend;\n");
+		header.append("uniform float DitheringLibPatternSize;\n");
 
 		if (!source.contains("viewWidth")) {
 			header.append("uniform float viewWidth;\n");

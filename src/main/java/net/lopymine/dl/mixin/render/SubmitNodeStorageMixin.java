@@ -4,6 +4,7 @@ package net.lopymine.dl.mixin.render;
 import net.minecraft.client.renderer.feature.phase.FeatureRenderPhase;
 import java.util.function.Consumer;
 //?}
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import net.lopymine.dl.client.DitheringLibClient;
 import net.lopymine.dl.dithering.*;
 import net.lopymine.dl.thing.RenderingMarker;
@@ -18,11 +19,17 @@ import org.spongepowered.asm.mixin.injection.callback.*;
 public class SubmitNodeStorageMixin implements DitheringMarker {
 
 	@Unique
+	private static final int DITHERING_SLOTS = 1 << 16;
+
+	@Unique
 	private boolean ditheringStorage = false;
 
 	@Unique
 	@Nullable
 	private SubmitNodeStorage ditheringLib$storage = null;
+
+	@Unique
+	private final Long2IntOpenHashMap ditheringLib$slots = new Long2IntOpenHashMap();
 
 	@Inject(at = @At("RETURN"), method = "order(I)Lnet/minecraft/client/renderer/SubmitNodeCollection;", cancellable = true)
 	private void swapOrderToDithering(int order, CallbackInfoReturnable<SubmitNodeCollection> cir) {
@@ -33,8 +40,9 @@ public class SubmitNodeStorageMixin implements DitheringMarker {
 			return;
 		}
 
-		SubmitNodeCollection submitNodeCollection = this.ditheringLib$getDitheringStorage().order(order);
-		((DitheringDataContainer) submitNodeCollection).ditheringLib$setData(DitheringData.CURRENT_DITHERING_DATA.get());
+		DitheringData data = DitheringData.CURRENT_DITHERING_DATA.get();
+		SubmitNodeCollection submitNodeCollection = this.ditheringLib$getDitheringStorage().order(this.getDitheringOrder(order, data == null ? 0 : data.getSeed()));
+		((DitheringDataContainer) submitNodeCollection).ditheringLib$setData(data);
 		cir.setReturnValue(submitNodeCollection);
 	}
 
@@ -45,6 +53,7 @@ public class SubmitNodeStorageMixin implements DitheringMarker {
 			return;
 		}
 		this.ditheringLib$storage.drainPhases(consumer);
+		this.ditheringLib$slots.clear();
 	}
 	//?} else {
 	/*@Inject(at = @At("HEAD"), method = "endFrame")
@@ -53,6 +62,7 @@ public class SubmitNodeStorageMixin implements DitheringMarker {
 				return;
 			}
 			this.ditheringLib$storage.endFrame();
+			this.ditheringLib$slots.clear();
 		}
 
 	@Inject(at = @At("HEAD"), method = "clear")
@@ -63,6 +73,20 @@ public class SubmitNodeStorageMixin implements DitheringMarker {
 		this.ditheringLib$storage.clear();
 	}
 	*///?}
+
+	@Unique
+	private int getDitheringOrder(int order, int seed) {
+		if (seed == 0) {
+			return order * DITHERING_SLOTS;
+		}
+		long key = ((long) order << 32) | (seed & 0xFFFFFFFFL);
+		int slot = this.ditheringLib$slots.get(key);
+		if (slot == 0) {
+			slot = Math.min(this.ditheringLib$slots.size() + 1, DITHERING_SLOTS - 1);
+			this.ditheringLib$slots.put(key, slot);
+		}
+		return order * DITHERING_SLOTS + slot;
+	}
 
 	@Override
 	public void ditheringLib$setDithering(boolean bl) {
