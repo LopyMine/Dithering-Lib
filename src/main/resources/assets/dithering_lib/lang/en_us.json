@@ -1,3 +1,17 @@
 {
-	"modmenu.descriptionTranslation.${mod_id}": "${mod_description}"
+	"modmenu.descriptionTranslation.${mod_id}": "${mod_description}",
+
+	"${mod_id}.modmenu.category.general.name": "§lGeneral",
+
+	"${mod_id}.modmenu.group.debug.name": "§lDebug",
+	"${mod_id}.modmenu.group.debug.description": "Settings for finding problems with dithering in modpacks.",
+
+	"${mod_id}.modmenu.option.debug_mode.name": "Debug Mode",
+	"${mod_id}.modmenu.option.debug_mode.description": "If enabled, problems of dithering mods are written to the game log: who enabled the dithering and never disabled it, whose data was used by another mod, which mods overwrote each other's data, and so on; if disabled, nothing is checked.\n\nUse it when the dithering works wrong in a modpack, and send the log to the mod author.\n\nTip: the /dithering_lib trace command writes everything that happened with the dithering in one frame to the log, it works even when this option is disabled.",
+
+	"${mod_id}.modmenu.formatter.enabled_or_disabled.true": "Enabled",
+	"${mod_id}.modmenu.formatter.enabled_or_disabled.false": "Disabled",
+
+	"${mod_id}.command.trace.requested": "The dithering trace of the next frame will be written to the log...",
+	"${mod_id}.command.trace.finished": "The dithering trace was written to the log: %s submits, %s draws."
 }

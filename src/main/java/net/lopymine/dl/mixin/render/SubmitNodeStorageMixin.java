@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 //?}
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import net.lopymine.dl.client.DitheringLibClient;
+import net.lopymine.dl.debug.DitheringDebug;
 import net.lopymine.dl.dithering.*;
 import net.lopymine.dl.thing.RenderingMarker;
 import net.lopymine.dl.utils.*;
@@ -42,6 +43,9 @@ public class SubmitNodeStorageMixin implements DitheringMarker {
 
 		DitheringData data = DitheringData.CURRENT_DITHERING_DATA.get();
 		SubmitNodeCollection submitNodeCollection = this.ditheringLib$getDitheringStorage().order(this.getDitheringOrder(order, data == null ? 0 : data.getSeed()));
+		if (DitheringDebug.isActive()) {
+			DitheringDebug.onSubmit(order, data == null ? 0 : data.getSeed(), submitNodeCollection, ((DitheringDataContainer) submitNodeCollection).ditheringLib$getData(), data);
+		}
 		((DitheringDataContainer) submitNodeCollection).ditheringLib$setData(data);
 		cir.setReturnValue(submitNodeCollection);
 	}

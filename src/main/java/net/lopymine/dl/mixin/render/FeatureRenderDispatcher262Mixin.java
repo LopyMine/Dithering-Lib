@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
 import java.util.Iterator;
 import net.lopymine.dl.client.DitheringLibClient;
+import net.lopymine.dl.debug.DitheringDebug;
 import net.lopymine.dl.dithering.DitheringData;
 import net.lopymine.dl.dithering.vanilla.VanillaDitheringDataBuffer;
 import net.lopymine.dl.thing.RenderingMarker;
@@ -53,6 +54,9 @@ public abstract class FeatureRenderDispatcher262Mixin {
 
 		SubmitNodeCollection collection = (SubmitNodeCollection) original.call(instance);
 		DitheringData data = ((DitheringDataContainer) collection).ditheringLib$getData();
+		if (DitheringDebug.isActive()) {
+			DitheringDebug.onDraw(collection, data);
+		}
 		if (data == null) {
 			DitheringLibClient.LOGGER.error("Activated dithering rendering but data hasn't been pushed!", new Throwable());
 			return collection;

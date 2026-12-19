@@ -21,6 +21,7 @@
 		"debug.EntityRenderStateMixin",
 		"debug.LevelRendererMixin",
 		"render.SubmitNodeCollectionMixin",
+		"render.MinecraftFrameMixin",
 		"pipeline.MinecraftMixin"
 	],
 	"injectors": {

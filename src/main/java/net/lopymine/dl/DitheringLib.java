@@ -15,6 +15,10 @@ public class DitheringLib {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
 
+	public static MutableComponent text(String path, Object... args) {
+		return Component.translatable(String.format("%s.%s", MOD_ID, path), args);
+	}
+
 	public static void onInitialize() {
 		LOGGER.info("{} Initialized", MOD_NAME);
 	}

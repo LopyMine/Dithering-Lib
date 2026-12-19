@@ -20,6 +20,9 @@
         ],
         "client": [
 	        "net.lopymine.dl.entrypoint.ClientEntrypoint"
+        ],
+        "modmenu": [
+	        "net.lopymine.dl.modmenu.ModMenuIntegration"
         ]
     },
     "depends": {
