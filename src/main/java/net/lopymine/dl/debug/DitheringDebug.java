@@ -124,7 +124,7 @@ public class DitheringDebug {
 						    data used instead: pushed by {}""",
 						marker, dataSource);
 			}
-			if (previous != null && previous != data && (!isSameOwner(previous, data) || !isSameValues(previous, data))) {
+			if (previous != null && previous != data && !isSameOwner(previous, data)) {
 				report("overwrite:" + getOwnerName(previous) + "|" + getOwnerName(data),
 						"""
 						Dithering collection data overwritten by another source (order={}, seed={}), the whole collection will be drawn with the new data
@@ -169,10 +169,6 @@ public class DitheringDebug {
 	private static boolean isSameOwner(DitheringData a, DitheringData b) {
 		DitheringSource source = a.getDebugSource();
 		return source == null || source.isSameOwner(b.getDebugSource());
-	}
-
-	private static boolean isSameValues(DitheringData a, DitheringData b) {
-		return describe(a).equals(describe(b));
 	}
 
 	private static String getOwnerName(DitheringData data) {

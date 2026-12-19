@@ -1,1 +1,7 @@
-- New API for string targets
+- Added debug mode to the config to find dithering problems in modpacks
+- Added /dithering_lib trace command to write one frame of dithering to the log
+- Added per object distance, softness and fine pattern options for mods
+- Improved dithering of overlapping objects, now each object has its own pattern
+- Improved compatibility with mods that cancel rendering
+- Fixed wrong dithering distance with shaders
+- Fixed dithering of some mods not working on NeoForge
