@@ -4,6 +4,8 @@ import java.util.Set;
 import lombok.*;
 import net.lopymine.dl.DitheringLib;
 import net.lopymine.dl.api.DitheringLibAPI;
+import net.lopymine.dl.client.command.DitheringLibCommands;
+import net.lopymine.dl.config.DitheringLibConfig;
 import net.lopymine.mossylib.logger.MossyLogger;
 import net.minecraft.resources.Identifier;
 
@@ -42,6 +44,8 @@ public class DitheringLibClient {
 
 	public static void onInitializeClient() {
 		LOGGER.info("{} Client Initialized", DitheringLib.MOD_NAME);
+		DitheringLibConfig.getInstance();
+		DitheringLibCommands.register();
 
 		debug = Boolean.getBoolean("dithering_lib.debug");
 		if (debug) {

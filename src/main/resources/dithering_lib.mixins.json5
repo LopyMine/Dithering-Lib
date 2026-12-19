@@ -11,6 +11,7 @@
 		"render.DynamicGpuDataMixin",
 		"render.SubmitNodeStorageMixin",
 		"render.SubmitNodeCollectionMixin",
+		"render.MinecraftFrameMixin",
 		"render.PreparedFrameMixin",
 		"debug.EntityRenderDispatcherMixin",
 		"debug.EntityRenderStateMixin",

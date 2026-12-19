@@ -1,6 +1,7 @@
 package net.lopymine.dl.dithering;
 
 import lombok.*;
+import net.lopymine.dl.debug.*;
 import org.jetbrains.annotations.Nullable;
 
 @Getter
@@ -22,8 +23,13 @@ public class DitheringData {
 	private Float distance = null;
 	private float distanceBlend = 0.0F;
 	private boolean finePattern = false;
+	@Nullable
+	private DitheringSource debugSource = null;
 
 	public void push() {
+		if (DitheringDebug.isActive()) {
+			DitheringDebug.onPush(this);
+		}
 		CURRENT_DITHERING_DATA.set(this);
 	}
 
