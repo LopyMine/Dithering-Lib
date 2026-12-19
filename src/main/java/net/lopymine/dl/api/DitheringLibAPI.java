@@ -1,6 +1,7 @@
 package net.lopymine.dl.api;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.Getter;
 import net.lopymine.dl.client.DitheringLibClient;
 import net.lopymine.dl.dithering.DitheringData;
@@ -10,11 +11,11 @@ import net.minecraft.resources.Identifier;
 public class DitheringLibAPI {
 
 	@Getter
-	private final Set<String> vanillaStringTargets = new HashSet<>();
+	private final Set<String> vanillaStringTargets = ConcurrentHashMap.newKeySet();
 	@Getter
-	private final Set<Identifier> vanillaTargets = new HashSet<>();
+	private final Set<Identifier> vanillaTargets = ConcurrentHashMap.newKeySet();
 	@Getter
-	private final Set<String> irisTargets = new HashSet<>();
+	private final Set<String> irisTargets = ConcurrentHashMap.newKeySet();
 
 	private static final DitheringLibAPI INSTANCE = new DitheringLibAPI();
 
