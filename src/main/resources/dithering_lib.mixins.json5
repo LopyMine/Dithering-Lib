@@ -13,6 +13,7 @@
 		"render.SubmitNodeCollectionMixin",
 		"render.PreparedFrameMixin",
 		"debug.EntityRenderDispatcherMixin",
+		"debug.EntityRenderStateMixin",
 		"debug.LevelRendererMixin"
 	],
 	"injectors": {

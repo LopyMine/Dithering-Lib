@@ -1,5 +1,6 @@
 package net.lopymine.dl.mixin.render;
 
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import java.util.function.Consumer;
 import net.lopymine.dl.client.DitheringLibClient;
 import net.lopymine.dl.dithering.*;
@@ -19,11 +20,17 @@ public class SubmitNodeStorageMixin implements DitheringMarker {
 	private boolean useImprovedTransparency;
 
 	@Unique
+	private static final int DITHERING_SLOTS = 1 << 16;
+
+	@Unique
 	private boolean ditheringStorage = false;
 
 	@Unique
 	@Nullable
 	private SubmitNodeStorage ditheringLib$storage = null;
+
+	@Unique
+	private final Long2IntOpenHashMap ditheringLib$slots = new Long2IntOpenHashMap();
 
 	@Inject(at = @At("RETURN"), method = "order(I)Lnet/minecraft/client/renderer/SubmitNodeCollection;", cancellable = true)
 	private void swapOrderToDithering(int order, CallbackInfoReturnable<SubmitNodeCollection> cir) {
@@ -34,8 +41,9 @@ public class SubmitNodeStorageMixin implements DitheringMarker {
 			return;
 		}
 
-		SubmitNodeCollection submitNodeCollection = this.ditheringLib$getDitheringStorage().order(order);
-		((DitheringDataContainer) submitNodeCollection).ditheringLib$setData(DitheringData.CURRENT_DITHERING_DATA.get());
+		DitheringData data = DitheringData.CURRENT_DITHERING_DATA.get();
+		SubmitNodeCollection submitNodeCollection = this.ditheringLib$getDitheringStorage().order(this.getDitheringOrder(order, data == null ? 0 : data.getSeed()));
+		((DitheringDataContainer) submitNodeCollection).ditheringLib$setData(data);
 		cir.setReturnValue(submitNodeCollection);
 	}
 
@@ -45,6 +53,7 @@ public class SubmitNodeStorageMixin implements DitheringMarker {
 			return;
 		}
 		this.ditheringLib$storage.drainPhases(consumer);
+		this.ditheringLib$slots.clear();
 	}
 
 	@Inject(at = @At("HEAD"), method = "setUseImprovedTransparency")
@@ -53,6 +62,20 @@ public class SubmitNodeStorageMixin implements DitheringMarker {
 			return;
 		}
 		this.ditheringLib$storage.setUseImprovedTransparency(useImprovedTransparency);
+	}
+
+	@Unique
+	private int getDitheringOrder(int order, int seed) {
+		if (seed == 0) {
+			return order * DITHERING_SLOTS;
+		}
+		long key = ((long) order << 32) | (seed & 0xFFFFFFFFL);
+		int slot = this.ditheringLib$slots.get(key);
+		if (slot == 0) {
+			slot = Math.min(this.ditheringLib$slots.size() + 1, DITHERING_SLOTS - 1);
+			this.ditheringLib$slots.put(key, slot);
+		}
+		return order * DITHERING_SLOTS + slot;
 	}
 
 	@Override

@@ -15,6 +15,12 @@ public class VanillaDitheringDataBuffer {
 			.putFloat()
 			.putFloat()
 			.putFloat()
+			.putFloat()
+			.putFloat()
+			.putFloat()
+			.putFloat()
+			.putFloat()
+			.putFloat()
 			.get();
 
 	@Nullable
@@ -47,7 +53,7 @@ public class VanillaDitheringDataBuffer {
 		return storage;
 	}
 
-	private record Entry(float far, float near, float minValue, float fixedValue, float pixelSize) implements DynamicGpuDataStorage.DynamicGpuData {
+	private record Entry(float far, float near, float minValue, float fixedValue, float pixelSize, float rotation, float offsetX, float offsetY, float distance, float distanceBlend, float patternSize) implements DynamicGpuDataStorage.DynamicGpuData {
 
 		private static Entry of(DitheringData data) {
 			return new Entry(
@@ -55,7 +61,13 @@ public class VanillaDitheringDataBuffer {
 					data.getNear(),
 					(float) Math.clamp(data.getMinValue(), 0.0, 1.0F),
 					(float) Math.clamp(data.getFixedValue(), 0.0, 1.0F),
-					data.getPixelSize()
+					data.getPixelSize(),
+					data.getPatternRotation(),
+					data.getPatternOffsetX(),
+					data.getPatternOffsetY(),
+					data.getDistance() == null ? -1.0F : data.getDistance(),
+					(float) Math.clamp(data.getDistanceBlend(), 0.0, 1.0F),
+					data.getPatternSize()
 			);
 		}
 
@@ -66,7 +78,13 @@ public class VanillaDitheringDataBuffer {
 					.putFloat(this.near)
 					.putFloat(this.minValue)
 					.putFloat(this.fixedValue)
-					.putFloat(this.pixelSize);
+					.putFloat(this.pixelSize)
+					.putFloat(this.rotation)
+					.putFloat(this.offsetX)
+					.putFloat(this.offsetY)
+					.putFloat(this.distance)
+					.putFloat(this.distanceBlend)
+					.putFloat(this.patternSize);
 		}
 	}
 }
